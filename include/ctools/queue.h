@@ -27,29 +27,28 @@ typedef struct QUEUE_NAME {
     QUEUE_INDEX back;
 } QUEUE_NAME;
 
-static const QUEUE_INDEX __EXPAND_CONCAT(QUEUE_NAME, _max_size) = (QUEUE_INDEX)1
-                                                                  << (sizeof(QUEUE_INDEX) * 8 - 1 -
-                                                                      !(((QUEUE_INDEX)-1) > 0));
+static const QUEUE_INDEX CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _max_size) =
+    (QUEUE_INDEX)1 << (sizeof(QUEUE_INDEX) * 8 - 1 - !(((QUEUE_INDEX)-1) > 0));
 
-static int __EXPAND_CONCAT(QUEUE_NAME, _create)(QUEUE_NAME *queue_dst,
-                                                QUEUE_INDEX minimum_capacity);
-static inline void __EXPAND_CONCAT(QUEUE_NAME, _destroy)(QUEUE_NAME *q);
-static inline void __EXPAND_CONCAT(QUEUE_NAME, _peek)(QUEUE_NAME *q, QUEUE_TYPE *dst);
-static inline QUEUE_INDEX __EXPAND_CONCAT(QUEUE_NAME, _size)(QUEUE_NAME *q);
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _capacity)(QUEUE_NAME *q);
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _is_full)(QUEUE_NAME *q);
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _is_empty)(QUEUE_NAME *q);
-static inline int __EXPAND_CONCAT(QUEUE_NAME, _push)(QUEUE_NAME *q, QUEUE_TYPE value);
-static inline int __EXPAND_CONCAT(QUEUE_NAME, _pop)(QUEUE_NAME *q, QUEUE_TYPE *dst);
+static int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _create)(QUEUE_NAME *queue_dst,
+                                                     QUEUE_INDEX minimum_capacity);
+static inline void CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _destroy)(QUEUE_NAME *q);
+static inline void CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _peek)(QUEUE_NAME *q, QUEUE_TYPE *dst);
+static inline QUEUE_INDEX CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _size)(QUEUE_NAME *q);
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _capacity)(QUEUE_NAME *q);
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _is_full)(QUEUE_NAME *q);
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _is_empty)(QUEUE_NAME *q);
+static inline int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _push)(QUEUE_NAME *q, QUEUE_TYPE value);
+static inline int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _pop)(QUEUE_NAME *q, QUEUE_TYPE *dst);
 
 #endif // QUEUE_NO_INTERFACE
 
 #ifndef QUEUE_NO_IMPLEMENTATION
 
-static int __EXPAND_CONCAT(QUEUE_NAME, _create)(QUEUE_NAME *queue_dst,
-                                                QUEUE_INDEX minimum_capacity) {
+static int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _create)(QUEUE_NAME *queue_dst,
+                                                     QUEUE_INDEX minimum_capacity) {
     // Skip if the requested size is not supported, given the QUEUE_INDEX type
-    if (minimum_capacity > __EXPAND_CONCAT(QUEUE_NAME, _max_size) - 1)
+    if (minimum_capacity > CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _max_size) - 1)
         return EINVAL;
 
     // This implementation require one empty slot to distinguish between an empty queue and a full
@@ -81,30 +80,30 @@ static int __EXPAND_CONCAT(QUEUE_NAME, _create)(QUEUE_NAME *queue_dst,
     return 0;
 }
 
-static inline void __EXPAND_CONCAT(QUEUE_NAME, _destroy)(QUEUE_NAME *q) { free(q->array); }
+static inline void CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _destroy)(QUEUE_NAME *q) { free(q->array); }
 
-static inline void __EXPAND_CONCAT(QUEUE_NAME, _peek)(QUEUE_NAME *q, QUEUE_TYPE *dst) {
+static inline void CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _peek)(QUEUE_NAME *q, QUEUE_TYPE *dst) {
     *dst = q->array[q->front];
 }
 
-static inline QUEUE_INDEX __EXPAND_CONCAT(QUEUE_NAME, _size)(QUEUE_NAME *q) {
+static inline QUEUE_INDEX CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _size)(QUEUE_NAME *q) {
     QUEUE_INDEX back = q->back + (q->capacity_mask + 1) * (q->back < q->front);
     return back - q->front;
 }
 
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _capacity)(QUEUE_NAME *q) {
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _capacity)(QUEUE_NAME *q) {
     return q->capacity_mask + 1;
 }
 
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _is_full)(QUEUE_NAME *q) {
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _is_full)(QUEUE_NAME *q) {
     return q->front == ((q->back + 1) & q->capacity_mask);
 }
 
-static inline bool __EXPAND_CONCAT(QUEUE_NAME, _is_empty)(QUEUE_NAME *q) {
+static inline bool CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _is_empty)(QUEUE_NAME *q) {
     return q->front == q->back;
 }
 
-static inline int __EXPAND_CONCAT(QUEUE_NAME, _push)(QUEUE_NAME *q, QUEUE_TYPE value) {
+static inline int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _push)(QUEUE_NAME *q, QUEUE_TYPE value) {
     // Skip if queue is full
     if (q->front == ((q->back + 1) & q->capacity_mask))
         return -1;
@@ -115,7 +114,7 @@ static inline int __EXPAND_CONCAT(QUEUE_NAME, _push)(QUEUE_NAME *q, QUEUE_TYPE v
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(QUEUE_NAME, _pop)(QUEUE_NAME *q, QUEUE_TYPE *dst) {
+static inline int CTOOLS_EXPAND_CONCAT(QUEUE_NAME, _pop)(QUEUE_NAME *q, QUEUE_TYPE *dst) {
     // Skip if queue is empty
     if (q->front == q->back)
         return -1;

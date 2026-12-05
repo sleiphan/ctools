@@ -33,19 +33,19 @@
 
 #ifndef TWHEEL_NO_INTERFACE
 
-struct __EXPAND_CONCAT(TWHEEL_NAME, _timer) {
+struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer) {
     TWHEEL_INDEX next;
     TWHEEL_INDEX prev;
     TWHEEL_INDEX generation;
     TWHEEL_INDEX bucket;
 };
 
-struct __EXPAND_CONCAT(TWHEEL_NAME, _bucket) {
+struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _bucket) {
     TWHEEL_INDEX head;
     TWHEEL_INDEX tail;
 };
 
-struct __EXPAND_CONCAT(TWHEEL_NAME, _handle) {
+struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _handle) {
     TWHEEL_INDEX timer_idx;
     TWHEEL_INDEX generation;
 };
@@ -57,12 +57,12 @@ struct TWHEEL_NAME {
     TWHEEL_INDEX capacity;   // The amount of timeouts available in this timer wheel.
 
     // The metadata of the timers.
-    struct __EXPAND_CONCAT(TWHEEL_NAME, _timer) * timers;
+    struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer) * timers;
     // The value to return to the caller if the timeout expires.
     TWHEEL_TYPE *return_values;
 
     // The timeout buckets
-    struct __EXPAND_CONCAT(TWHEEL_NAME, _bucket) * buckets;
+    struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _bucket) * buckets;
     TWHEEL_BUCKET_INDEX bucket_count;
     TWHEEL_BUCKET_INDEX current_bucket;
 
@@ -78,34 +78,33 @@ struct TWHEEL_NAME {
     struct bitset occupied_buckets;
 };
 
-int __EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel, const TWHEEL_TICK interval,
-                                          const unsigned int bucket_count,
-                                          const TWHEEL_INDEX timeout_slot_capacity);
-static inline void __EXPAND_CONCAT(TWHEEL_NAME, _destroy)(struct TWHEEL_NAME *tw);
-static inline bool __EXPAND_CONCAT(TWHEEL_NAME, _is_full)(struct TWHEEL_NAME *tw);
-static inline bool __EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(struct TWHEEL_NAME *tw);
-static inline int __EXPAND_CONCAT(TWHEEL_NAME, _advance)(struct TWHEEL_NAME *tw,
-                                                         TWHEEL_TICK time_units);
-static inline int
-    __EXPAND_CONCAT(TWHEEL_NAME,
-                    _schedule)(struct TWHEEL_NAME *tw, TWHEEL_TICK timeout, TWHEEL_TYPE value,
-                               struct __EXPAND_CONCAT(TWHEEL_NAME, _handle) * timer_handle);
-static inline int __EXPAND_CONCAT(TWHEEL_NAME,
-                                  _cancel)(struct TWHEEL_NAME *tw,
-                                           const struct __EXPAND_CONCAT(TWHEEL_NAME, _handle)
-                                               timer_handle);
-static inline int __EXPAND_CONCAT(TWHEEL_NAME, _pop)(struct TWHEEL_NAME *tw,
-                                                     TWHEEL_TYPE *out_value);
-static inline TWHEEL_TICK __EXPAND_CONCAT(TWHEEL_NAME, _wait)(struct TWHEEL_NAME *tw,
-                                                              TWHEEL_TICK *ticks);
+int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel,
+                                               const TWHEEL_TICK interval,
+                                               const unsigned int bucket_count,
+                                               const TWHEEL_INDEX timeout_slot_capacity);
+static inline void CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _destroy)(struct TWHEEL_NAME *tw);
+static inline bool CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_full)(struct TWHEEL_NAME *tw);
+static inline bool CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(struct TWHEEL_NAME *tw);
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _advance)(struct TWHEEL_NAME *tw,
+                                                              TWHEEL_TICK time_units);
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _schedule)(
+    struct TWHEEL_NAME *tw, TWHEEL_TICK timeout, TWHEEL_TYPE value,
+    struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _handle) * timer_handle);
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _cancel)(
+    struct TWHEEL_NAME *tw, const struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _handle) timer_handle);
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _pop)(struct TWHEEL_NAME *tw,
+                                                          TWHEEL_TYPE *out_value);
+static inline TWHEEL_TICK CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _wait)(struct TWHEEL_NAME *tw,
+                                                                   TWHEEL_TICK *ticks);
 
 #endif // TWHEEL_NO_INTERFACE
 
 #ifndef TWHEEL_NO_IMPLEMENTATION
 
-int __EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel, const TWHEEL_TICK interval,
-                                          const unsigned int bucket_count,
-                                          const TWHEEL_INDEX timeout_slot_capacity) {
+int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel,
+                                               const TWHEEL_TICK interval,
+                                               const unsigned int bucket_count,
+                                               const TWHEEL_INDEX timeout_slot_capacity) {
     // Verify parameter values
     int invalid_argument = interval < 1 || bucket_count < 1 || timeout_slot_capacity < 1;
     if (invalid_argument) {
@@ -117,17 +116,17 @@ int __EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel, const TWHEE
     if (!free_stack)
         return -1;
 
-    struct __EXPAND_CONCAT(TWHEEL_NAME, _bucket) *buckets =
-        (struct __EXPAND_CONCAT(TWHEEL_NAME, _bucket) *)malloc(
-            bucket_count * sizeof(struct __EXPAND_CONCAT(TWHEEL_NAME, _bucket)));
+    struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _bucket) *buckets =
+        (struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _bucket) *)malloc(
+            bucket_count * sizeof(struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _bucket)));
     if (!buckets) {
         free(free_stack);
         return -1;
     }
 
-    struct __EXPAND_CONCAT(TWHEEL_NAME, _timer) *timers =
-        (struct __EXPAND_CONCAT(TWHEEL_NAME, _timer) *)malloc(
-            timeout_slot_capacity * sizeof(struct __EXPAND_CONCAT(TWHEEL_NAME, _timer)));
+    struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer) *timers =
+        (struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer) *)malloc(
+            timeout_slot_capacity * sizeof(struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer)));
     if (!timers) {
         free(buckets);
         free(free_stack);
@@ -153,7 +152,7 @@ int __EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel, const TWHEE
 
     for (TWHEEL_INDEX i = 0; i < timeout_slot_capacity; i++) {
         free_stack[i] = i;
-        timers[i] = (struct __EXPAND_CONCAT(TWHEEL_NAME, _timer)){
+        timers[i] = (struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _timer)){
             .next = timeout_slot_capacity,
             .prev = timeout_slot_capacity,
             .generation = 0,
@@ -188,7 +187,7 @@ int __EXPAND_CONCAT(TWHEEL_NAME, _create)(struct TWHEEL_NAME *wheel, const TWHEE
     return 0;
 }
 
-static inline void __EXPAND_CONCAT(TWHEEL_NAME, _destroy)(struct TWHEEL_NAME *tw) {
+static inline void CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _destroy)(struct TWHEEL_NAME *tw) {
     bitset_destroy(&tw->occupied_buckets);
     free(tw->return_values);
     free(tw->timers);
@@ -196,16 +195,16 @@ static inline void __EXPAND_CONCAT(TWHEEL_NAME, _destroy)(struct TWHEEL_NAME *tw
     free(tw->free_stack);
 }
 
-static inline bool __EXPAND_CONCAT(TWHEEL_NAME, _is_full)(struct TWHEEL_NAME *tw) {
+static inline bool CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_full)(struct TWHEEL_NAME *tw) {
     return tw->free_stack_head >= tw->capacity;
 }
 
-static inline bool __EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(struct TWHEEL_NAME *tw) {
+static inline bool CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(struct TWHEEL_NAME *tw) {
     return tw->free_stack_head == 0;
 }
 
-static inline int __EXPAND_CONCAT(TWHEEL_NAME, _advance)(struct TWHEEL_NAME *tw,
-                                                         TWHEEL_TICK time_units) {
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _advance)(struct TWHEEL_NAME *tw,
+                                                              TWHEEL_TICK time_units) {
     time_units = MIN(time_units, tw->max_timeout + 1);
 
     const TWHEEL_TICK time_passed_since_current_bucket = time_units + tw->time_modulo;
@@ -255,10 +254,10 @@ static inline int __EXPAND_CONCAT(TWHEEL_NAME, _advance)(struct TWHEEL_NAME *tw,
 }
 
 static inline int
-__EXPAND_CONCAT(TWHEEL_NAME,
-                _schedule)(struct TWHEEL_NAME *tw, TWHEEL_TICK timeout, TWHEEL_TYPE value,
-                           struct __EXPAND_CONCAT(TWHEEL_NAME, _handle) * timer_handle) {
-    if (__EXPAND_CONCAT(TWHEEL_NAME, _is_full)(tw)) {
+CTOOLS_EXPAND_CONCAT(TWHEEL_NAME,
+                     _schedule)(struct TWHEEL_NAME *tw, TWHEEL_TICK timeout, TWHEEL_TYPE value,
+                                struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _handle) * timer_handle) {
+    if (CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_full)(tw)) {
         errno = ENOBUFS;
         return -1;
     }
@@ -312,10 +311,8 @@ __EXPAND_CONCAT(TWHEEL_NAME,
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(TWHEEL_NAME,
-                                  _cancel)(struct TWHEEL_NAME *tw,
-                                           const struct __EXPAND_CONCAT(TWHEEL_NAME, _handle)
-                                               timer_handle) {
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _cancel)(
+    struct TWHEEL_NAME *tw, const struct CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _handle) timer_handle) {
     const TWHEEL_BUCKET_INDEX bucket = tw->timers[timer_handle.timer_idx].bucket;
 
     // Remove the target entry from the linked list
@@ -349,8 +346,8 @@ static inline int __EXPAND_CONCAT(TWHEEL_NAME,
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(TWHEEL_NAME, _pop)(struct TWHEEL_NAME *tw,
-                                                     TWHEEL_TYPE *out_value) {
+static inline int CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _pop)(struct TWHEEL_NAME *tw,
+                                                          TWHEEL_TYPE *out_value) {
     if (tw->exp_head == tw->capacity) {
         errno = ENOBUFS;
         return -1;
@@ -372,9 +369,9 @@ static inline int __EXPAND_CONCAT(TWHEEL_NAME, _pop)(struct TWHEEL_NAME *tw,
     return 0;
 }
 
-static inline TWHEEL_TICK __EXPAND_CONCAT(TWHEEL_NAME, _wait)(struct TWHEEL_NAME *tw,
-                                                              TWHEEL_TICK *ticks) {
-    if (__EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(tw))
+static inline TWHEEL_TICK CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _wait)(struct TWHEEL_NAME *tw,
+                                                                   TWHEEL_TICK *ticks) {
+    if (CTOOLS_EXPAND_CONCAT(TWHEEL_NAME, _is_empty)(tw))
         return 1;
 
     TWHEEL_BUCKET_INDEX next_bucket = tw->bucket_count;

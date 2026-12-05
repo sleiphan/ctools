@@ -1,7 +1,7 @@
-#ifndef __CONCAT
-#define __CONCAT(a, b) a##b
+#ifndef CTOOLS_CONCAT
+#define CTOOLS_CONCAT(a, b) a##b
 #endif
 
-#ifndef __EXPAND_CONCAT
-#define __EXPAND_CONCAT(a, b) __CONCAT(a, b)
+#ifndef CTOOLS_EXPAND_CONCAT
+#define CTOOLS_EXPAND_CONCAT(a, b) CTOOLS_CONCAT(a, b)
 #endif

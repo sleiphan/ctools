@@ -31,7 +31,7 @@ static_assert(((CTOOLS_RTREE_INDEX)-1) > 0, "CTOOLS_RTREE_INDEX must be an unsig
 
 #ifndef RTREE_NO_INTERFACE
 
-struct __EXPAND_CONCAT(RTREE_NAME, _node) {
+struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) {
     // The next character in the string of the path
     // that this node represents.
     char character;
@@ -47,25 +47,24 @@ struct __EXPAND_CONCAT(RTREE_NAME, _node) {
     RTREE_VALUE value;
 };
 
-typedef struct __EXPAND_CONCAT(RTREE_NAME, _node) * RTREE_NAME;
+typedef struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) * RTREE_NAME;
 
-struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) {
+struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) {
     const char *str;
     RTREE_VALUE value;
 };
 
-int __EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
-                                           const CTOOLS_RTREE_INDEX entry_count);
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
+                                                const CTOOLS_RTREE_INDEX entry_count);
 
-int __EXPAND_CONCAT(RTREE_NAME,
-                    _create)(RTREE_NAME rtree, const CTOOLS_RTREE_INDEX rtree_size,
-                             const struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
-                             const CTOOLS_RTREE_INDEX entry_count,
-                             CTOOLS_RTREE_INDEX *rtree_size_result);
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _create)(
+    RTREE_NAME rtree, const CTOOLS_RTREE_INDEX rtree_size,
+    const struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
+    const CTOOLS_RTREE_INDEX entry_count, CTOOLS_RTREE_INDEX *rtree_size_result);
 
-int __EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char *query_string,
-                                         const CTOOLS_RTREE_KEY query_string_length,
-                                         RTREE_VALUE *value_out);
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char *query_string,
+                                              const CTOOLS_RTREE_KEY query_string_length,
+                                              RTREE_VALUE *value_out);
 
 #endif // RTREE_NO_INTERFACE
 
@@ -76,28 +75,29 @@ int __EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char *que
 #include <stdlib.h>
 #include <string.h>
 
-static const CTOOLS_RTREE_INDEX __EXPAND_CONCAT(RTREE_NAME,
-                                                _node_count_max) = ((CTOOLS_RTREE_INDEX)-1);
+static const CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME,
+                                                     _node_count_max) = ((CTOOLS_RTREE_INDEX)-1);
 
-static const CTOOLS_RTREE_INDEX __EXPAND_CONCAT(RTREE_NAME, _entry_count_max) =
-    __EXPAND_CONCAT(RTREE_NAME, _node_count_max) / 2 + 1;
+static const CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _entry_count_max) =
+    CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node_count_max) / 2 + 1;
 
-static const CTOOLS_RTREE_KEY __EXPAND_CONCAT(RTREE_NAME, _key_length_max) = ((CTOOLS_RTREE_KEY)-1);
+static const CTOOLS_RTREE_KEY CTOOLS_EXPAND_CONCAT(RTREE_NAME,
+                                                   _key_length_max) = ((CTOOLS_RTREE_KEY)-1);
 
-int __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _sort_entries_by_key_cmp)(const void *a,
-                                                                              const void *b) {
-    struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *first =
-        (struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)a;
-    struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *second =
-        (struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)b;
+static int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_sort_entries_by_key_cmp)(const void *a,
+                                                                               const void *b) {
+    struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *first =
+        (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)a;
+    struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *second =
+        (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)b;
 
     return strncmp(first->str, (const char *)second->str,
-                   __EXPAND_CONCAT(RTREE_NAME, _key_length_max));
+                   CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
 }
 
-int __EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
-                                           const CTOOLS_RTREE_INDEX entry_count) {
-    if (entry_count > __EXPAND_CONCAT(RTREE_NAME, _entry_count_max)) {
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
+                                                const CTOOLS_RTREE_INDEX entry_count) {
+    if (entry_count > CTOOLS_EXPAND_CONCAT(RTREE_NAME, _entry_count_max)) {
         errno = EOVERFLOW;
         return -1;
     }
@@ -112,9 +112,9 @@ int __EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
     return 0;
 }
 
-CTOOLS_RTREE_INDEX __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _build_internal)(
-    const struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
-    const CTOOLS_RTREE_INDEX entry_count, struct __EXPAND_CONCAT(RTREE_NAME, _node) * nodes,
+static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
+    const struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
+    const CTOOLS_RTREE_INDEX entry_count, struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) * nodes,
     CTOOLS_RTREE_INDEX *nodes_cursor, const CTOOLS_RTREE_INDEX nodes_capactity,
     const CTOOLS_RTREE_KEY key_idx) {
 
@@ -162,7 +162,7 @@ CTOOLS_RTREE_INDEX __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _build_intern
 
     // Create a new node
     const CTOOLS_RTREE_INDEX active_node_idx = (*nodes_cursor)++;
-    nodes[active_node_idx] = (struct __EXPAND_CONCAT(RTREE_NAME, _node)){
+    nodes[active_node_idx] = (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node)){
         .character = entries->str[key_idx],
         .tree_size = 1, // Assume this is a leaf node
         .key_length = key_length,
@@ -185,10 +185,9 @@ CTOOLS_RTREE_INDEX __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _build_intern
             range_end++;
 
         // Recursively call this procedure with the set of equal characters in the index
-        const CTOOLS_RTREE_INDEX num_new_nodes =
-            __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME),
-                            _build_internal)(&entries[range_begin], range_end - range_begin, nodes,
-                                             nodes_cursor, nodes_capactity, current_key_char_idx);
+        const CTOOLS_RTREE_INDEX num_new_nodes = CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
+            &entries[range_begin], range_end - range_begin, nodes, nodes_cursor, nodes_capactity,
+            current_key_char_idx);
 
         // If the operation failed, exit
         if (!num_new_nodes)
@@ -202,11 +201,10 @@ CTOOLS_RTREE_INDEX __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _build_intern
     return nodes[active_node_idx].tree_size;
 }
 
-int __EXPAND_CONCAT(RTREE_NAME,
-                    _create)(const RTREE_NAME rtree, const CTOOLS_RTREE_INDEX rtree_size,
-                             const struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
-                             const CTOOLS_RTREE_INDEX entry_count,
-                             CTOOLS_RTREE_INDEX *rtree_size_result) {
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _create)(
+    const RTREE_NAME rtree, const CTOOLS_RTREE_INDEX rtree_size,
+    const struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
+    const CTOOLS_RTREE_INDEX entry_count, CTOOLS_RTREE_INDEX *rtree_size_result) {
 
     // Validate arguments
     if (rtree == NULL || entry_count == 0 || entries == NULL || rtree_size == 0) {
@@ -215,7 +213,7 @@ int __EXPAND_CONCAT(RTREE_NAME,
     }
 
     // Disallow an entry_count that causes the node count to possibly overflow its data type.
-    if (entry_count > __EXPAND_CONCAT(RTREE_NAME, _entry_count_max)) {
+    if (entry_count > CTOOLS_EXPAND_CONCAT(RTREE_NAME, _entry_count_max)) {
         errno = EOVERFLOW;
         return -1;
     }
@@ -228,7 +226,7 @@ int __EXPAND_CONCAT(RTREE_NAME,
         }
 
         const CTOOLS_RTREE_KEY key_len =
-            strnlen(entries[i].str, __EXPAND_CONCAT(RTREE_NAME, _key_length_max));
+            strnlen(entries[i].str, CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
 
         // Disallow zero-length keys
         if (key_len == 0) {
@@ -237,22 +235,23 @@ int __EXPAND_CONCAT(RTREE_NAME,
         }
 
         // Deal with the edge case where the key length is as long as the maximum length
-        if (key_len == __EXPAND_CONCAT(RTREE_NAME, _key_length_max) &&
-            entries[i].str[__EXPAND_CONCAT(RTREE_NAME, _key_length_max)] != '\0') {
+        if (key_len == CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max) &&
+            entries[i].str[CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max)] != '\0') {
             errno = EOVERFLOW;
             return -1;
         }
     }
 
-    struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *sorted_entries =
-        (struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)malloc(
-            entry_count * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry)));
+    struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *sorted_entries =
+        (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)malloc(
+            entry_count * sizeof(struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry)));
 
     if (!sorted_entries)
         return -1;
 
-    struct __EXPAND_CONCAT(RTREE_NAME, _node) *rtree_construction_area = (struct __EXPAND_CONCAT(
-        RTREE_NAME, _node) *)malloc(rtree_size * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _node)));
+    struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) *rtree_construction_area =
+        (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) *)malloc(
+            rtree_size * sizeof(struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node)));
 
     if (!rtree_construction_area) {
         free(sorted_entries);
@@ -260,12 +259,13 @@ int __EXPAND_CONCAT(RTREE_NAME,
     }
 
     memcpy(sorted_entries, entries,
-           entry_count * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry)));
-    qsort(sorted_entries, entry_count, sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _setup_entry)),
-          __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _sort_entries_by_key_cmp));
+           entry_count * sizeof(struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry)));
+    qsort(sorted_entries, entry_count,
+          sizeof(struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry)),
+          CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_sort_entries_by_key_cmp));
 
     CTOOLS_RTREE_INDEX node_cursor = 0;
-    CTOOLS_RTREE_INDEX num_nodes = __EXPAND_CONCAT(__EXPAND_CONCAT(_, RTREE_NAME), _build_internal)(
+    CTOOLS_RTREE_INDEX num_nodes = CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
         sorted_entries, entry_count, rtree_construction_area, &node_cursor, rtree_size, 0);
 
     free(sorted_entries);
@@ -276,7 +276,7 @@ int __EXPAND_CONCAT(RTREE_NAME,
     }
 
     memcpy(rtree, rtree_construction_area,
-           num_nodes * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _node)));
+           num_nodes * sizeof(struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node)));
     free(rtree_construction_area);
 
     if (rtree_size_result)
@@ -285,9 +285,9 @@ int __EXPAND_CONCAT(RTREE_NAME,
     return 0;
 }
 
-int __EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char *query_string,
-                                         const CTOOLS_RTREE_KEY query_string_length,
-                                         RTREE_VALUE *value_out) {
+int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char *query_string,
+                                              const CTOOLS_RTREE_KEY query_string_length,
+                                              RTREE_VALUE *value_out) {
     // Validate arguments
     if (rtree == NULL || query_string == NULL || value_out == NULL) {
         errno = EINVAL;

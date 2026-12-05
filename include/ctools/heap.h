@@ -19,7 +19,7 @@
 #ifndef HEAP_NO_IMPLEMENTATION
 #include <stdlib.h>
 
-#define STACK_NAME __EXPAND_CONCAT(HEAP_NAME, _stack)
+#define STACK_NAME CTOOLS_EXPAND_CONCAT(HEAP_NAME, _stack)
 #define STACK_TYPE HEAP_INDEX
 #include "ctools/stack.h"
 
@@ -42,21 +42,22 @@ typedef struct HEAP_NAME {
  * nodes of the heap. Must be greater than 0.
  * @return A pointer to the newly allocated and initialized heap object.
  */
-static inline HEAP_NAME *__EXPAND_CONCAT(HEAP_NAME, _create)(const HEAP_INDEX initial_capacity);
+static inline HEAP_NAME *CTOOLS_EXPAND_CONCAT(HEAP_NAME,
+                                              _create)(const HEAP_INDEX initial_capacity);
 
 /**
  * @brief De-allocates a heap.
  * @param h A pointer to a heap allocated by the _create() function.
  */
-static inline void __EXPAND_CONCAT(HEAP_NAME, _destroy)(HEAP_NAME *h);
-static inline int __EXPAND_CONCAT(HEAP_NAME, _push)(HEAP_NAME *h, HEAP_TYPE value);
-static inline int __EXPAND_CONCAT(HEAP_NAME, _pop)(HEAP_NAME *h, HEAP_TYPE *dst);
-static inline HEAP_INDEX __EXPAND_CONCAT(HEAP_NAME, _size)(HEAP_NAME *h);
-static inline HEAP_TYPE __EXPAND_CONCAT(HEAP_NAME, _peek)(HEAP_NAME *h);
-static inline int __EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
-                                                     const HEAP_INDEX heap_array_size);
-static inline HEAP_INDEX __EXPAND_CONCAT(HEAP_NAME, _verify)(const HEAP_TYPE *heap_array,
-                                                             const HEAP_INDEX heap_array_size);
+static inline void CTOOLS_EXPAND_CONCAT(HEAP_NAME, _destroy)(HEAP_NAME *h);
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _push)(HEAP_NAME *h, HEAP_TYPE value);
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _pop)(HEAP_NAME *h, HEAP_TYPE *dst);
+static inline HEAP_INDEX CTOOLS_EXPAND_CONCAT(HEAP_NAME, _size)(HEAP_NAME *h);
+static inline HEAP_TYPE CTOOLS_EXPAND_CONCAT(HEAP_NAME, _peek)(HEAP_NAME *h);
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
+                                                          const HEAP_INDEX heap_array_size);
+static inline HEAP_INDEX CTOOLS_EXPAND_CONCAT(HEAP_NAME, _verify)(const HEAP_TYPE *heap_array,
+                                                                  const HEAP_INDEX heap_array_size);
 
 #endif // HEAP_NO_INTERFACE
 
@@ -71,7 +72,8 @@ static inline HEAP_INDEX __EXPAND_CONCAT(HEAP_NAME, _verify)(const HEAP_TYPE *he
     }
 #endif
 
-static inline HEAP_NAME *__EXPAND_CONCAT(HEAP_NAME, _create)(const HEAP_INDEX initial_capacity) {
+static inline HEAP_NAME *CTOOLS_EXPAND_CONCAT(HEAP_NAME,
+                                              _create)(const HEAP_INDEX initial_capacity) {
     // Allocate a new heap struct
     HEAP_NAME *h = (HEAP_NAME *)malloc(sizeof(HEAP_NAME));
 
@@ -98,12 +100,12 @@ static inline HEAP_NAME *__EXPAND_CONCAT(HEAP_NAME, _create)(const HEAP_INDEX in
     return h;
 }
 
-static inline void __EXPAND_CONCAT(HEAP_NAME, _destroy)(HEAP_NAME *h) {
+static inline void CTOOLS_EXPAND_CONCAT(HEAP_NAME, _destroy)(HEAP_NAME *h) {
     free(h->array);
     free(h);
 }
 
-static inline int __EXPAND_CONCAT(HEAP_NAME, _push)(HEAP_NAME *h, HEAP_TYPE value) {
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _push)(HEAP_NAME *h, HEAP_TYPE value) {
     // If the storage array is full, double the capacity of the storage array
     if (h->size == h->capacity) {
         HEAP_TYPE *new_array = (HEAP_TYPE *)realloc(h->array, 2 * h->capacity * sizeof(HEAP_TYPE));
@@ -146,7 +148,7 @@ static inline int __EXPAND_CONCAT(HEAP_NAME, _push)(HEAP_NAME *h, HEAP_TYPE valu
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(HEAP_NAME, _pop)(HEAP_NAME *h, HEAP_TYPE *dst) {
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _pop)(HEAP_NAME *h, HEAP_TYPE *dst) {
     // The node to pop is the root node
     *dst = h->array[0];
 
@@ -208,31 +210,31 @@ static inline int __EXPAND_CONCAT(HEAP_NAME, _pop)(HEAP_NAME *h, HEAP_TYPE *dst)
     return 0;
 }
 
-static inline HEAP_INDEX __EXPAND_CONCAT(HEAP_NAME, _size)(HEAP_NAME *h) { return h->size; }
+static inline HEAP_INDEX CTOOLS_EXPAND_CONCAT(HEAP_NAME, _size)(HEAP_NAME *h) { return h->size; }
 
-static inline HEAP_TYPE __EXPAND_CONCAT(HEAP_NAME, _peek)(HEAP_NAME *h) { return h->array[0]; }
+static inline HEAP_TYPE CTOOLS_EXPAND_CONCAT(HEAP_NAME, _peek)(HEAP_NAME *h) { return h->array[0]; }
 
-static inline int __EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
-                                                     const HEAP_INDEX heap_array_size) {
+static inline int CTOOLS_EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
+                                                          const HEAP_INDEX heap_array_size) {
     const HEAP_INDEX first_parent = heap_array_size / 2 - 1;
 
     // Use a FILO processing queue
     struct STACK_NAME nodes;
-    if (__EXPAND_CONCAT(HEAP_NAME, _stack_create)(&nodes, heap_array_size / 2 + 1))
+    if (CTOOLS_EXPAND_CONCAT(HEAP_NAME, _stack_create)(&nodes, heap_array_size / 2 + 1))
         return -1;
 
     // Queue all parent nodes for processing in the correct order
     for (HEAP_INDEX i = 0; i <= first_parent; i++)
 #ifndef CTOOLS_ENABLE_DEBUG_ASSERT
-        __EXPAND_CONCAT(STACK_NAME, _push)(&nodes, i);
+        CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, i);
 #else
-        assert(__EXPAND_CONCAT(STACK_NAME, _push)(&nodes, i) == 0);
+        assert(CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, i) == 0);
 #endif
 
     // While there are nodes left to process
-    while (__EXPAND_CONCAT(STACK_NAME, _size)(&nodes)) {
+    while (CTOOLS_EXPAND_CONCAT(STACK_NAME, _size)(&nodes)) {
         HEAP_INDEX parent;
-        __EXPAND_CONCAT(STACK_NAME, _pop)(&nodes, &parent);
+        CTOOLS_EXPAND_CONCAT(STACK_NAME, _pop)(&nodes, &parent);
 
         // Find the index of both child nodes
         const HEAP_INDEX left_child = (parent + 1) * 2 - 1;
@@ -254,11 +256,11 @@ static inline int __EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
 
 // Queue the node's children for processing
 #ifndef CTOOLS_ENABLE_DEBUG_ASSERT
-            __EXPAND_CONCAT(STACK_NAME, _push)(&nodes, left_child);
-            __EXPAND_CONCAT(STACK_NAME, _push)(&nodes, right_child);
+            CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, left_child);
+            CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, right_child);
 #else
-            assert(__EXPAND_CONCAT(STACK_NAME, _push)(&nodes, left_child) == 0);
-            assert(__EXPAND_CONCAT(STACK_NAME, _push)(&nodes, right_child) == 0);
+            assert(CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, left_child) == 0);
+            assert(CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(&nodes, right_child) == 0);
 #endif
         }
     }
@@ -266,8 +268,9 @@ static inline int __EXPAND_CONCAT(HEAP_NAME, _build)(HEAP_TYPE *heap_array,
     return 0;
 }
 
-static inline HEAP_INDEX __EXPAND_CONCAT(HEAP_NAME, _verify)(const HEAP_TYPE *heap_array,
-                                                             const HEAP_INDEX heap_array_size) {
+static inline HEAP_INDEX CTOOLS_EXPAND_CONCAT(HEAP_NAME,
+                                              _verify)(const HEAP_TYPE *heap_array,
+                                                       const HEAP_INDEX heap_array_size) {
     HEAP_INDEX violations = 0;
     HEAP_INDEX parent = heap_array_size / 2 - 1;
 

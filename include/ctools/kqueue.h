@@ -23,7 +23,7 @@
 
 #ifndef KQUEUE_NO_INTERFACE
 
-struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue) {
+struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue) {
     KQUEUE_INDEX head;
     KQUEUE_INDEX tail;
 };
@@ -36,47 +36,47 @@ struct KQUEUE_NAME {
     KQUEUE_INDEX *free_stack;
     KQUEUE_INDEX free_stack_head;
 
-    struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue) * queues;
+    struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue) * queues;
     KQUEUE_SUBQUEUE_INDEX queue_count;
 };
 
-static const KQUEUE_INDEX __EXPAND_CONCAT(KQUEUE_NAME, _max_size) =
+static const KQUEUE_INDEX CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size) =
     ((KQUEUE_INDEX)-1) ^ ((((KQUEUE_INDEX)-1) < 0) << (sizeof(KQUEUE_INDEX) * 8 - 1));
 
-static int __EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
-                                                 const KQUEUE_INDEX capacity,
-                                                 const KQUEUE_SUBQUEUE_INDEX queue_count);
-static inline void __EXPAND_CONCAT(KQUEUE_NAME, _destroy)(struct KQUEUE_NAME *q);
-static inline KQUEUE_INDEX __EXPAND_CONCAT(KQUEUE_NAME, _size)(struct KQUEUE_NAME *q);
-static inline KQUEUE_INDEX __EXPAND_CONCAT(KQUEUE_NAME, _capacity)(struct KQUEUE_NAME *q);
-static inline bool __EXPAND_CONCAT(KQUEUE_NAME, _is_full)(struct KQUEUE_NAME *q);
-static inline bool __EXPAND_CONCAT(KQUEUE_NAME, _is_empty)(struct KQUEUE_NAME *q);
-static inline int __EXPAND_CONCAT(KQUEUE_NAME, _peek)(struct KQUEUE_NAME *q,
-                                                      KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                                      KQUEUE_TYPE *dst);
-static int __EXPAND_CONCAT(KQUEUE_NAME, _push)(struct KQUEUE_NAME *q,
-                                               const KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                               const KQUEUE_TYPE value);
-static int __EXPAND_CONCAT(KQUEUE_NAME, _pop)(struct KQUEUE_NAME *q,
-                                              const KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                              KQUEUE_TYPE *dst);
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
+                                                      const KQUEUE_INDEX capacity,
+                                                      const KQUEUE_SUBQUEUE_INDEX queue_count);
+static inline void CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _destroy)(struct KQUEUE_NAME *q);
+static inline KQUEUE_INDEX CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _size)(struct KQUEUE_NAME *q);
+static inline KQUEUE_INDEX CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _capacity)(struct KQUEUE_NAME *q);
+static inline bool CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_full)(struct KQUEUE_NAME *q);
+static inline bool CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_empty)(struct KQUEUE_NAME *q);
+static inline int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _peek)(struct KQUEUE_NAME *q,
+                                                           KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                           KQUEUE_TYPE *dst);
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _push)(struct KQUEUE_NAME *q,
+                                                    const KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                    const KQUEUE_TYPE value);
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _pop)(struct KQUEUE_NAME *q,
+                                                   const KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                   KQUEUE_TYPE *dst);
 
 #endif // KQUEUE_NO_INTERFACE
 
 #ifndef KQUEUE_NO_IMPLEMENTATION
 
-static int __EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
-                                                 const KQUEUE_INDEX capacity,
-                                                 const KQUEUE_SUBQUEUE_INDEX queue_count) {
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
+                                                      const KQUEUE_INDEX capacity,
+                                                      const KQUEUE_SUBQUEUE_INDEX queue_count) {
     // Allocate the container array
     KQUEUE_TYPE *array = (KQUEUE_TYPE *)malloc(capacity * sizeof(KQUEUE_TYPE));
     if (!array)
         return -1;
 
     // Allocate the queues array
-    struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue) *queues =
-        (struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue) *)malloc(
-            queue_count * sizeof(struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue)));
+    struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue) *queues =
+        (struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue) *)malloc(
+            queue_count * sizeof(struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue)));
     if (!queues) {
         free(array);
         return -1;
@@ -101,7 +101,7 @@ static int __EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
 
     // Initialize the nexts array
     for (KQUEUE_INDEX i = 0; i < capacity; i++)
-        nexts[i] = __EXPAND_CONCAT(KQUEUE_NAME, _max_size);
+        nexts[i] = CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size);
 
     // Initialize the nexts stack
     for (KQUEUE_INDEX i = 0; i < capacity; i++)
@@ -109,9 +109,9 @@ static int __EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
 
     // Initialize all queues
     for (KQUEUE_SUBQUEUE_INDEX i = 0; i < queue_count; i++)
-        queues[i] = (struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue)){
-            .head = __EXPAND_CONCAT(KQUEUE_NAME, _max_size),
-            .tail = __EXPAND_CONCAT(KQUEUE_NAME, _max_size),
+        queues[i] = (struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue)){
+            .head = CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size),
+            .tail = CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size),
         };
 
     // Create and return the actual object
@@ -128,34 +128,34 @@ static int __EXPAND_CONCAT(KQUEUE_NAME, _create)(struct KQUEUE_NAME *queue_dst,
     return 0;
 }
 
-static inline void __EXPAND_CONCAT(KQUEUE_NAME, _destroy)(struct KQUEUE_NAME *q) {
+static inline void CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _destroy)(struct KQUEUE_NAME *q) {
     free(q->array);
     free(q->free_stack);
     free(q->nexts);
     free(q->queues);
 }
 
-static inline KQUEUE_INDEX __EXPAND_CONCAT(KQUEUE_NAME, _size)(struct KQUEUE_NAME *q) {
+static inline KQUEUE_INDEX CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _size)(struct KQUEUE_NAME *q) {
     return q->free_stack_head;
 }
 
-static inline KQUEUE_INDEX __EXPAND_CONCAT(KQUEUE_NAME, _capacity)(struct KQUEUE_NAME *q) {
+static inline KQUEUE_INDEX CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _capacity)(struct KQUEUE_NAME *q) {
     return q->capacity;
 }
 
-static inline bool __EXPAND_CONCAT(KQUEUE_NAME, _is_full)(struct KQUEUE_NAME *q) {
+static inline bool CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_full)(struct KQUEUE_NAME *q) {
     return q->free_stack_head >= q->capacity;
 }
 
-static inline bool __EXPAND_CONCAT(KQUEUE_NAME, _is_empty)(struct KQUEUE_NAME *q) {
+static inline bool CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_empty)(struct KQUEUE_NAME *q) {
     return !q->free_stack_head;
 }
 
-static inline int __EXPAND_CONCAT(KQUEUE_NAME, _peek)(struct KQUEUE_NAME *q,
-                                                      KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                                      KQUEUE_TYPE *dst) {
+static inline int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _peek)(struct KQUEUE_NAME *q,
+                                                           KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                           KQUEUE_TYPE *dst) {
     // Skip if queue is empty
-    if (__EXPAND_CONCAT(KQUEUE_NAME, _is_empty(q))) {
+    if (CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_empty(q))) {
         errno = ENOENT;
         return -1;
     }
@@ -164,11 +164,11 @@ static inline int __EXPAND_CONCAT(KQUEUE_NAME, _peek)(struct KQUEUE_NAME *q,
     return 0;
 }
 
-static int __EXPAND_CONCAT(KQUEUE_NAME, _push)(struct KQUEUE_NAME *q,
-                                               const KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                               const KQUEUE_TYPE value) {
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _push)(struct KQUEUE_NAME *q,
+                                                    const KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                    const KQUEUE_TYPE value) {
     // Skip if queue is full
-    if (__EXPAND_CONCAT(KQUEUE_NAME, _is_full(q))) {
+    if (CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _is_full(q))) {
         errno = ENOBUFS;
         return -1;
     }
@@ -186,26 +186,26 @@ static int __EXPAND_CONCAT(KQUEUE_NAME, _push)(struct KQUEUE_NAME *q,
     q->array[new_entry_idx] = value;
 
     // Set the next-value of the tail entry to point to the new entry
-    if (q->queues[queue_idx].tail != __EXPAND_CONCAT(KQUEUE_NAME, _max_size))
+    if (q->queues[queue_idx].tail != CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size))
         q->nexts[q->queues[queue_idx].tail] = new_entry_idx;
 
     // Update the tail
     q->queues[queue_idx].tail = new_entry_idx;
 
     // If this is the first entry in this queue ...
-    if (q->queues[queue_idx].head == __EXPAND_CONCAT(KQUEUE_NAME, _max_size))
+    if (q->queues[queue_idx].head == CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size))
         q->queues[queue_idx].head = new_entry_idx; // ... set the head to the new entry
 
     return 0;
 }
 
-static int __EXPAND_CONCAT(KQUEUE_NAME, _pop)(struct KQUEUE_NAME *q,
-                                              const KQUEUE_SUBQUEUE_INDEX queue_idx,
-                                              KQUEUE_TYPE *dst) {
+static int CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _pop)(struct KQUEUE_NAME *q,
+                                                   const KQUEUE_SUBQUEUE_INDEX queue_idx,
+                                                   KQUEUE_TYPE *dst) {
     const KQUEUE_INDEX head = q->queues[queue_idx].head;
 
     // Skip if sub-queue is empty
-    if (head == __EXPAND_CONCAT(KQUEUE_NAME, _max_size)) {
+    if (head == CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size)) {
         errno = ENOENT;
         return -1;
     }
@@ -219,9 +219,9 @@ static int __EXPAND_CONCAT(KQUEUE_NAME, _pop)(struct KQUEUE_NAME *q,
     // If this is the last element in the given queue ...
     if (head == q->queues[queue_idx].tail) {
         // ... reset the given queue
-        q->queues[queue_idx] = (struct __EXPAND_CONCAT(KQUEUE_NAME, _subqueue)){
-            .head = __EXPAND_CONCAT(KQUEUE_NAME, _max_size),
-            .tail = __EXPAND_CONCAT(KQUEUE_NAME, _max_size),
+        q->queues[queue_idx] = (struct CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _subqueue)){
+            .head = CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size),
+            .tail = CTOOLS_EXPAND_CONCAT(KQUEUE_NAME, _max_size),
         };
     } else {
         // Else, forward the head

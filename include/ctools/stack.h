@@ -48,24 +48,24 @@ struct STACK_NAME {
 #endif
 };
 
-static inline int __EXPAND_CONCAT(STACK_NAME, _create)(struct STACK_NAME *s
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _create)(struct STACK_NAME *s
 #ifndef STACK_CAPACITY
-                                                       ,
+                                                            ,
 #ifdef STACK_EXT_DYNAMIC_SIZE
-                                                       const STACK_INDEX initial_capacity
+                                                            const STACK_INDEX initial_capacity
 #else
-                                                       const STACK_INDEX capacity
+                                                            const STACK_INDEX capacity
 #endif // STACK_EXT_DYNAMIC_SIZE
 #endif // STACK_CAPACITY
 );
 
-static inline void __EXPAND_CONCAT(STACK_NAME, _shutdown)(struct STACK_NAME *s);
-static inline void __EXPAND_CONCAT(STACK_NAME, _destroy)(struct STACK_NAME *s);
-static inline int __EXPAND_CONCAT(STACK_NAME, _push)(struct STACK_NAME *s, STACK_TYPE value);
-static inline int __EXPAND_CONCAT(STACK_NAME, _pop)(struct STACK_NAME *s, STACK_TYPE *dst);
-static inline int __EXPAND_CONCAT(STACK_NAME, _clear)(struct STACK_NAME *s);
+static inline void CTOOLS_EXPAND_CONCAT(STACK_NAME, _shutdown)(struct STACK_NAME *s);
+static inline void CTOOLS_EXPAND_CONCAT(STACK_NAME, _destroy)(struct STACK_NAME *s);
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(struct STACK_NAME *s, STACK_TYPE value);
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _pop)(struct STACK_NAME *s, STACK_TYPE *dst);
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _clear)(struct STACK_NAME *s);
 
-static inline STACK_INDEX __EXPAND_CONCAT(STACK_NAME, _size)
+static inline STACK_INDEX CTOOLS_EXPAND_CONCAT(STACK_NAME, _size)
 #ifndef STACK_EXT_THREAD_SAFE
     (const struct STACK_NAME *s);
 #else
@@ -76,13 +76,13 @@ static inline STACK_INDEX __EXPAND_CONCAT(STACK_NAME, _size)
 
 #ifndef STACK_NO_IMPLEMENTATION
 
-static inline int __EXPAND_CONCAT(STACK_NAME, _create)(struct STACK_NAME *s
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _create)(struct STACK_NAME *s
 #ifndef STACK_CAPACITY
-                                                       ,
+                                                            ,
 #ifdef STACK_EXT_DYNAMIC_SIZE
-                                                       const STACK_INDEX initial_capacity
+                                                            const STACK_INDEX initial_capacity
 #else
-                                                       const STACK_INDEX capacity
+                                                            const STACK_INDEX capacity
 #endif // STACK_EXT_DYNAMIC_SIZE
 #endif // STACK_CAPACITY
 ) {
@@ -120,7 +120,7 @@ static inline int __EXPAND_CONCAT(STACK_NAME, _create)(struct STACK_NAME *s
     return 0;
 }
 
-static inline void __EXPAND_CONCAT(STACK_NAME, _shutdown)(struct STACK_NAME *s) {
+static inline void CTOOLS_EXPAND_CONCAT(STACK_NAME, _shutdown)(struct STACK_NAME *s) {
 #ifdef STACK_EXT_THREAD_SAFE
 
     // Lock
@@ -134,7 +134,7 @@ static inline void __EXPAND_CONCAT(STACK_NAME, _shutdown)(struct STACK_NAME *s) 
 #endif
 }
 
-static inline void __EXPAND_CONCAT(STACK_NAME, _destroy)(struct STACK_NAME *s) {
+static inline void CTOOLS_EXPAND_CONCAT(STACK_NAME, _destroy)(struct STACK_NAME *s) {
 // Aquire lock
 #ifdef STACK_EXT_THREAD_SAFE
     pthread_mutex_lock(&s->lock);
@@ -156,7 +156,7 @@ static inline void __EXPAND_CONCAT(STACK_NAME, _destroy)(struct STACK_NAME *s) {
 #endif
 }
 
-static inline STACK_INDEX __EXPAND_CONCAT(STACK_NAME, _size)
+static inline STACK_INDEX CTOOLS_EXPAND_CONCAT(STACK_NAME, _size)
 #ifndef STACK_EXT_THREAD_SAFE
     (const struct STACK_NAME *s)
 #else
@@ -178,7 +178,7 @@ static inline STACK_INDEX __EXPAND_CONCAT(STACK_NAME, _size)
 #endif
 }
 
-static inline int __EXPAND_CONCAT(STACK_NAME, _push)(struct STACK_NAME *s, STACK_TYPE value) {
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _push)(struct STACK_NAME *s, STACK_TYPE value) {
 #ifdef STACK_EXT_THREAD_SAFE
 
     // Lock
@@ -233,7 +233,7 @@ static inline int __EXPAND_CONCAT(STACK_NAME, _push)(struct STACK_NAME *s, STACK
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(STACK_NAME, _pop)(struct STACK_NAME *s, STACK_TYPE *dst) {
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _pop)(struct STACK_NAME *s, STACK_TYPE *dst) {
 #ifdef STACK_EXT_THREAD_SAFE
 
     // Lock
@@ -292,7 +292,7 @@ static inline int __EXPAND_CONCAT(STACK_NAME, _pop)(struct STACK_NAME *s, STACK_
     return 0;
 }
 
-static inline int __EXPAND_CONCAT(STACK_NAME, _clear)(struct STACK_NAME *s) {
+static inline int CTOOLS_EXPAND_CONCAT(STACK_NAME, _clear)(struct STACK_NAME *s) {
 #ifdef STACK_EXT_THREAD_SAFE
 
     // Lock
