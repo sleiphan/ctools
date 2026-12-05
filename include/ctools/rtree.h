@@ -107,14 +107,8 @@ int __EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out,
         return -1;
     }
 
-    bool edge_case = entry_count == __EXPAND_CONCAT(RTREE_NAME, _entry_count_max);
-    CTOOLS_RTREE_INDEX size = entry_count;
-    size -= edge_case;
-    size *= 2;
-    size -= 1;
-    size += edge_case * 2;
+    *min_size_out = entry_count * 2 - 1;
 
-    *min_size_out = size;
     return 0;
 }
 
@@ -215,7 +209,7 @@ int __EXPAND_CONCAT(RTREE_NAME,
                              CTOOLS_RTREE_INDEX *rtree_size_result) {
 
     // Validate arguments
-    if (rtree == NULL || entry_count == 0 || entries == NULL) {
+    if (rtree == NULL || entry_count == 0 || entries == NULL || rtree_size == 0) {
         errno = EINVAL;
         return -1;
     }
@@ -257,7 +251,7 @@ int __EXPAND_CONCAT(RTREE_NAME,
     if (!sorted_entries)
         return -1;
 
-    struct __EXPAND_CONCAT(RTREE_NAME, _node) *rtree_construction_area = (__EXPAND_CONCAT(
+    struct __EXPAND_CONCAT(RTREE_NAME, _node) *rtree_construction_area = (struct __EXPAND_CONCAT(
         RTREE_NAME, _node) *)malloc(rtree_size * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _node)));
 
     if (!rtree_construction_area) {
@@ -281,7 +275,8 @@ int __EXPAND_CONCAT(RTREE_NAME,
         return -1;
     }
 
-    memcpy(rtree, rtree_construction_area, num_nodes * sizeof(__EXPAND_CONCAT(RTREE_NAME, _node)));
+    memcpy(rtree, rtree_construction_area,
+           num_nodes * sizeof(struct __EXPAND_CONCAT(RTREE_NAME, _node)));
     free(rtree_construction_area);
 
     if (rtree_size_result)
