@@ -225,19 +225,25 @@ int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _create)(
             return -1;
         }
 
-        const CTOOLS_RTREE_KEY key_len =
-            strnlen(entries[i].key, CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
+        const CTOOLS_RTREE_KEY key_len_max = CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max);
+
+        const char *end = (const char *)memchr(entries[i].key, '\0', key_len_max);
+
+        if (end == NULL) {
+            if (entries[i].key[key_len_max] == '\0') {
+                end = entries[i].key + key_len_max;
+            } else {
+                // Error if no terminating null byte could be found
+                errno = EOVERFLOW;
+                return -1;
+            }
+        }
+
+        const CTOOLS_RTREE_KEY key_len = end - entries[i].key;
 
         // Disallow zero-length keys
         if (key_len == 0) {
             errno = EINVAL;
-            return -1;
-        }
-
-        // Deal with the edge case where the key length is as long as the maximum length
-        if (key_len == CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max) &&
-            entries[i].key[CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max)] != '\0') {
-            errno = EOVERFLOW;
             return -1;
         }
     }

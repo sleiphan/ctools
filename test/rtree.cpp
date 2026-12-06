@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <cerrno>
+#include <string>
+
 extern "C" {
 #include "ctools/rtree.h"
 }
@@ -223,4 +226,40 @@ TEST(rtree_search, does_not_match_outside_current_subtree) {
     const int rv = rtree_search(radix_tree, "ac", 2, &value);
     EXPECT_EQ(rv, 0);
     EXPECT_EQ(value, 0);
+}
+
+/**
+ * A key of exactly the maximum length has its terminating null byte at index key_length_max, which
+ * is the last index representable by CTOOLS_RTREE_KEY. Such keys must be accepted and searchable
+ * without the build or search stepping past the key, while keys one character longer are rejected.
+ */
+TEST(rtree_create, accepts_key_of_maximum_length_and_rejects_longer) {
+    const size_t max_len = rtree_key_length_max;
+
+    // Two keys that only differ in their last character, to force the node skip lengths to span
+    // the entire key.
+    std::string key_a(max_len, 'a');
+    std::string key_b = key_a;
+    key_b.back() = 'b';
+
+    struct rtree_setup_entry entries[] = {
+        (struct rtree_setup_entry){.key = key_a.c_str(), .value = 1},
+        (struct rtree_setup_entry){.key = key_b.c_str(), .value = 2}};
+    struct rtree_node radix_tree[3];
+
+    ASSERT_EQ(rtree_create(radix_tree, 3, entries, 2, NULL), 0);
+
+    RTREE_VALUE value = 0;
+    EXPECT_EQ(rtree_search(radix_tree, key_a.c_str(), max_len, &value), 1);
+    EXPECT_EQ(value, 1);
+    EXPECT_EQ(rtree_search(radix_tree, key_b.c_str(), max_len, &value), 1);
+    EXPECT_EQ(value, 2);
+
+    // One character too long
+    std::string key_too_long(max_len + 1, 'a');
+    entries[0].key = key_too_long.c_str();
+
+    errno = 0;
+    EXPECT_EQ(rtree_create(radix_tree, 3, entries, 2, NULL), -1);
+    EXPECT_EQ(errno, EOVERFLOW);
 }
