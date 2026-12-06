@@ -50,7 +50,7 @@ struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) {
 typedef struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) * RTREE_NAME;
 
 struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) {
-    const char *str;
+    const char *key;
     RTREE_VALUE value;
 };
 
@@ -91,7 +91,7 @@ static int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_sort_entries_by_key_cmp)(c
     struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *second =
         (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) *)b;
 
-    return strncmp(first->str, (const char *)second->str,
+    return strncmp(first->key, (const char *)second->key,
                    CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
 }
 
@@ -135,12 +135,12 @@ static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
     // Seek to first column with different characters
     for (bool divergence_found = false; !divergence_found;) {
 
-        char current_char = entries[0].str[current_key_char_idx];
+        char current_char = entries[0].key[current_key_char_idx];
         bool null_encountered = false;
 
         for (CTOOLS_RTREE_INDEX entry_idx = 0; entry_idx < entry_count; entry_idx++) {
-            bool unequal_character = entries[entry_idx].str[current_key_char_idx] != current_char;
-            bool is_null = entries[entry_idx].str[current_key_char_idx] == '\0';
+            bool unequal_character = entries[entry_idx].key[current_key_char_idx] != current_char;
+            bool is_null = entries[entry_idx].key[current_key_char_idx] == '\0';
             if (unequal_character || is_null)
                 divergence_found = true;
 
@@ -163,7 +163,7 @@ static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
     // Create a new node
     const CTOOLS_RTREE_INDEX active_node_idx = (*nodes_cursor)++;
     nodes[active_node_idx] = (struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node)){
-        .character = entries->str[key_idx],
+        .character = entries->key[key_idx],
         .tree_size = 1, // Assume this is a leaf node
         .key_length = key_length,
         .value = entries->value,
@@ -176,12 +176,12 @@ static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
 
     // Scan the character at the same index in every key
     for (CTOOLS_RTREE_INDEX range_begin = 0; range_begin < entry_count;) {
-        const char current_char = entries[range_begin].str[current_key_char_idx];
+        const char current_char = entries[range_begin].key[current_key_char_idx];
 
         // Seek to next divergence
         CTOOLS_RTREE_INDEX range_end = range_begin + 1;
         while (range_end < entry_count &&
-               current_char == entries[range_end].str[current_key_char_idx])
+               current_char == entries[range_end].key[current_key_char_idx])
             range_end++;
 
         // Recursively call this procedure with the set of equal characters in the index
@@ -220,13 +220,13 @@ int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _create)(
 
     // Validate the key of each entry
     for (CTOOLS_RTREE_INDEX i = 0; i < entry_count; i++) {
-        if (entries[i].str == NULL) {
+        if (entries[i].key == NULL) {
             errno = EINVAL;
             return -1;
         }
 
         const CTOOLS_RTREE_KEY key_len =
-            strnlen(entries[i].str, CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
+            strnlen(entries[i].key, CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max));
 
         // Disallow zero-length keys
         if (key_len == 0) {
@@ -236,7 +236,7 @@ int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _create)(
 
         // Deal with the edge case where the key length is as long as the maximum length
         if (key_len == CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max) &&
-            entries[i].str[CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max)] != '\0') {
+            entries[i].key[CTOOLS_EXPAND_CONCAT(RTREE_NAME, _key_length_max)] != '\0') {
             errno = EOVERFLOW;
             return -1;
         }

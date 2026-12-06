@@ -13,29 +13,29 @@ extern "C" {
 }
 
 const struct rtree_setup_entry entries_g[] = {
-    (struct rtree_setup_entry){.str = "Hello World!", .value = 0},
-    (struct rtree_setup_entry){.str = "Health", .value = 0},
-    (struct rtree_setup_entry){.str = "Fire", .value = 0},
-    (struct rtree_setup_entry){.str = "app", .value = 0},
-    (struct rtree_setup_entry){.str = "apple", .value = 0},
-    (struct rtree_setup_entry){.str = "application", .value = 0},
-    (struct rtree_setup_entry){.str = "apply", .value = 0},
-    (struct rtree_setup_entry){.str = "apt", .value = 0},
-    (struct rtree_setup_entry){.str = "bat", .value = 0},
-    (struct rtree_setup_entry){.str = "batch", .value = 0},
-    (struct rtree_setup_entry){.str = "bath", .value = 0},
-    (struct rtree_setup_entry){.str = "batman", .value = 0},
-    (struct rtree_setup_entry){.str = "cat", .value = 0},
-    (struct rtree_setup_entry){.str = "catalog", .value = 0},
-    (struct rtree_setup_entry){.str = "cater", .value = 0},
-    (struct rtree_setup_entry){.str = "catering", .value = 0},
-    (struct rtree_setup_entry){.str = "dog", .value = 0},
-    (struct rtree_setup_entry){.str = "dove", .value = 0},
-    (struct rtree_setup_entry){.str = "dot", .value = 0},
-    (struct rtree_setup_entry){.str = "door", .value = 0},
-    (struct rtree_setup_entry){.str = "doom", .value = 0},
-    (struct rtree_setup_entry){.str = "zoo", .value = 0},
-    (struct rtree_setup_entry){.str = "zoom", .value = 0},
+    (struct rtree_setup_entry){.key = "Hello World!", .value = 0},
+    (struct rtree_setup_entry){.key = "Health", .value = 0},
+    (struct rtree_setup_entry){.key = "Fire", .value = 0},
+    (struct rtree_setup_entry){.key = "app", .value = 0},
+    (struct rtree_setup_entry){.key = "apple", .value = 0},
+    (struct rtree_setup_entry){.key = "application", .value = 0},
+    (struct rtree_setup_entry){.key = "apply", .value = 0},
+    (struct rtree_setup_entry){.key = "apt", .value = 0},
+    (struct rtree_setup_entry){.key = "bat", .value = 0},
+    (struct rtree_setup_entry){.key = "batch", .value = 0},
+    (struct rtree_setup_entry){.key = "bath", .value = 0},
+    (struct rtree_setup_entry){.key = "batman", .value = 0},
+    (struct rtree_setup_entry){.key = "cat", .value = 0},
+    (struct rtree_setup_entry){.key = "catalog", .value = 0},
+    (struct rtree_setup_entry){.key = "cater", .value = 0},
+    (struct rtree_setup_entry){.key = "catering", .value = 0},
+    (struct rtree_setup_entry){.key = "dog", .value = 0},
+    (struct rtree_setup_entry){.key = "dove", .value = 0},
+    (struct rtree_setup_entry){.key = "dot", .value = 0},
+    (struct rtree_setup_entry){.key = "door", .value = 0},
+    (struct rtree_setup_entry){.key = "doom", .value = 0},
+    (struct rtree_setup_entry){.key = "zoo", .value = 0},
+    (struct rtree_setup_entry){.key = "zoom", .value = 0},
 };
 
 TEST(rtree, basic_usage) {
@@ -56,15 +56,15 @@ TEST(rtree, basic_usage) {
     // Check the value associated with each entry
     for (int i = 0; i < sizeof(entries) / sizeof(struct rtree_setup_entry); i++) {
         uint16_t value = 0;
-        rtree_search(radix_tree, entries[i].str, strlen(entries[i].str), &value);
+        rtree_search(radix_tree, entries[i].key, strlen(entries[i].key), &value);
         EXPECT_EQ(value, entries[i].value);
     }
 }
 
 TEST(rtree_create, error_on_duplicate_keys) {
     struct rtree_setup_entry entries[] = {
-        (struct rtree_setup_entry){.str = "helloworld", .value = 42},
-        (struct rtree_setup_entry){.str = "helloworld", .value = 43},
+        (struct rtree_setup_entry){.key = "helloworld", .value = 42},
+        (struct rtree_setup_entry){.key = "helloworld", .value = 43},
     };
 
     const uint16_t rtree_size = (sizeof(entries) / sizeof(struct rtree_setup_entry)) * 2 - 1;
@@ -77,7 +77,7 @@ TEST(rtree_create, error_on_duplicate_keys) {
 
 TEST(rtree_create, error_on_empty_entry_list) {
     struct rtree_setup_entry entries[] = {
-        (struct rtree_setup_entry){.str = "sole_entry", .value = 42},
+        (struct rtree_setup_entry){.key = "sole_entry", .value = 42},
     };
 
     const uint16_t rtree_size = (sizeof(entries) / sizeof(struct rtree_setup_entry)) * 2 - 1;
@@ -90,7 +90,7 @@ TEST(rtree_create, error_on_empty_entry_list) {
 
 TEST(rtree_create, error_on_NULL_rtree) {
     struct rtree_setup_entry entries[] = {
-        (struct rtree_setup_entry){.str = "sole_entry", .value = 42},
+        (struct rtree_setup_entry){.key = "sole_entry", .value = 42},
     };
 
     const uint16_t rtree_size = (sizeof(entries) / sizeof(struct rtree_setup_entry)) * 2 - 1;
@@ -136,7 +136,7 @@ TEST(rtree_search, error_on_NULL_query_string) {
         FAIL();
 
     uint16_t value = 0;
-    const int rv = rtree_search(radix_tree, NULL, strlen(entries[0].str), &value);
+    const int rv = rtree_search(radix_tree, NULL, strlen(entries[0].key), &value);
     EXPECT_EQ(errno, EINVAL);
     EXPECT_LT(rv, 0);
 }
@@ -157,7 +157,7 @@ TEST(rtree_search, error_on_NULL_value_out_pointer) {
         FAIL();
 
     uint16_t value = 0;
-    const int rv = rtree_search(radix_tree, entries[0].str, strlen(entries[0].str), NULL);
+    const int rv = rtree_search(radix_tree, entries[0].key, strlen(entries[0].key), NULL);
     EXPECT_EQ(errno, EINVAL);
     EXPECT_LT(rv, 0);
 }
@@ -176,7 +176,7 @@ TEST(rtree_create, enforces_entry_count_limit_to_prevent_node_count_overflow) {
     for (uint16_t i = 0; i < entries_count; i++) {
         EXPECT_GT(snprintf(keys[i], key_length, "%d", i + 100), 0);
         entries[i] = (struct rtree8_setup_entry){
-            .str = keys[i],
+            .key = keys[i],
             .value = i,
         };
     }
@@ -203,10 +203,10 @@ TEST(rtree_create, enforces_entry_count_limit_to_prevent_node_count_overflow) {
  * value instead of reporting no match.
  */
 TEST(rtree_search, does_not_match_outside_current_subtree) {
-    struct rtree_setup_entry entries[] = {(struct rtree_setup_entry){.str = "aa", .value = 1},
-                                          (struct rtree_setup_entry){.str = "ab", .value = 2},
-                                          (struct rtree_setup_entry){.str = "ca", .value = 3},
-                                          (struct rtree_setup_entry){.str = "cb", .value = 4}};
+    struct rtree_setup_entry entries[] = {(struct rtree_setup_entry){.key = "aa", .value = 1},
+                                          (struct rtree_setup_entry){.key = "ab", .value = 2},
+                                          (struct rtree_setup_entry){.key = "ca", .value = 3},
+                                          (struct rtree_setup_entry){.key = "cb", .value = 4}};
 
     const uint16_t rtree_size = (sizeof(entries) / sizeof(struct rtree_setup_entry)) * 2 - 1;
     struct rtree_node radix_tree[rtree_size];
