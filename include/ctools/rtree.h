@@ -115,11 +115,11 @@ int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _min_size)(CTOOLS_RTREE_INDEX *min_size_out
 static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
     const struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _setup_entry) * entries,
     const CTOOLS_RTREE_INDEX entry_count, struct CTOOLS_EXPAND_CONCAT(RTREE_NAME, _node) * nodes,
-    CTOOLS_RTREE_INDEX *nodes_cursor, const CTOOLS_RTREE_INDEX nodes_capactity,
+    CTOOLS_RTREE_INDEX *nodes_cursor, const CTOOLS_RTREE_INDEX nodes_capacity,
     const CTOOLS_RTREE_KEY key_idx) {
 
     // Error out if there is no more space in the target array
-    if (*nodes_cursor >= nodes_capactity) {
+    if (*nodes_cursor >= nodes_capacity) {
         errno = EINVAL;
         return 0;
     }
@@ -186,7 +186,7 @@ static CTOOLS_RTREE_INDEX CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
 
         // Recursively call this procedure with the set of equal characters in the index
         const CTOOLS_RTREE_INDEX num_new_nodes = CTOOLS_EXPAND_CONCAT(RTREE_NAME, _internal_build)(
-            &entries[range_begin], range_end - range_begin, nodes, nodes_cursor, nodes_capactity,
+            &entries[range_begin], range_end - range_begin, nodes, nodes_cursor, nodes_capacity,
             current_key_char_idx);
 
         // If the operation failed, exit
@@ -309,7 +309,7 @@ int CTOOLS_EXPAND_CONCAT(RTREE_NAME, _search)(const RTREE_NAME rtree, const char
     // Loop until we hit a leaf node.
     while (rtree[current_node].tree_size > 1) {
 
-        // Seek to to the character that this node's subnodes compares with.
+        // Seek to the character that this node's subnodes compares with.
         query_string_it += rtree[current_node].key_length;
 
         // If we have scanned the exact length of the query string, we have to return whatever value
