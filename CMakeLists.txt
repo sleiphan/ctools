@@ -7,7 +7,7 @@ endif()
 set(CTOOLS_LIB "ctools")
 
 project(${CTOOLS_LIB}
-    VERSION 0.0.13
+    VERSION 0.0.14
     DESCRIPTION "My personal C toolkit"
     LANGUAGES CXX C)
 
